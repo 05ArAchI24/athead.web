@@ -1,0 +1,14 @@
+{
+  "name": "athead-proxy",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "athead-proxy — бесплатный прокси для веб-версии athead (Яндекс Музыка)",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
