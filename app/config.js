@@ -21,7 +21,7 @@
  *   в настройках приложения на https://oauth.yandex.ru/.
  */
 window.ATHEAD_CONFIG = {
-  proxyUrl: '',
+  proxyUrl: 'https://athead-proxy.arachinki.workers.dev',
   yandexClientId: '',
   oauthRedirectUri: '',
   siteVersion: '0.4.0',
