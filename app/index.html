@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ru" class="is-web">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#06070c">
+  <title>athead — веб-плеер для Яндекс Музыки</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230b0d14'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23e2e6f0'%3E@%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="web.css">
+  <script src="config.js"></script>
+  <script src="js/palette.js"></script>
+  <script src="js/web-bridge.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body class="is-locked">
+
+  <!-- ───────────────────────────── Фон ──────────────────────────────── -->
+  <div class="ambient" aria-hidden="true">
+    <span class="amb amb-a"></span>
+    <span class="amb amb-b"></span>
+    <span class="amb amb-c"></span>
+  </div>
+
+  <!-- ───────────────────────────── Оболочка ─────────────────────────── -->
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Навигация">
+      <div class="brand" aria-label="athead">
+        <span class="logo-mark" aria-hidden="true"><span class="logo-at">@</span></span>
+        <span class="brand-word">athead</span>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item" type="button" data-nav-route="home">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.4 12 3l9 7.4"/><path d="M5.2 9v10.2a1.6 1.6 0 0 0 1.6 1.6h3.4v-6.2h3.6v6.2h3.4a1.6 1.6 0 0 0 1.6-1.6V9"/></svg>
+          <span>Главная</span>
+        </button>
+        <button class="nav-item" type="button" data-nav-route="search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <span>Поиск</span>
+        </button>
+        <button class="nav-item" type="button" data-nav-route="liked">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.2 13.9c1.5-1.45 2.8-3.1 2.8-5.3A5.2 5.2 0 0 0 16.8 3.4c-1.8 0-3.2.7-4.8 2.3-1.6-1.6-3-2.3-4.8-2.3A5.2 5.2 0 0 0 2 8.6c0 2.2 1.3 3.85 2.8 5.3L12 21l7.2-7.1Z"/></svg>
+          <span>Мне нравится</span>
+        </button>
+        <button class="nav-item" type="button" data-nav-route="playlists">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10"/><path d="M4 11h10"/><path d="M4 16h6"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M20 16.5V7l2.2 1.2" transform="translate(-1 0)"/></svg>
+          <span>Плейлисты</span>
+        </button>
+      </nav>
+
+      <div class="side-pl">
+        <div class="side-label"><span>Мои плейлисты</span><span class="side-count" id="side-pl-count"></span></div>
+        <div class="side-pl-list" id="side-playlists"></div>
+      </div>
+
+      <div class="side-foot">
+        <button class="user-card" id="user-card" type="button" data-action="settings-open" title="Настройки"></button>
+      </div>
+    </aside>
+
+    <div class="stage">
+      <header class="topbar" id="topbar">
+        <div class="tb-nav">
+          <button class="tb-btn" type="button" data-nav="back" title="Назад" aria-label="Назад" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
+          </button>
+          <button class="tb-btn" type="button" data-nav="forward" title="Вперёд" aria-label="Вперёд" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <span class="topbar-route" id="topbar-route"></span>
+        <div class="tb-drag"></div>
+        <div class="tb-win">
+          <button class="tb-btn win-btn" type="button" data-win="minimize" title="Свернуть" aria-label="Свернуть">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <button class="tb-btn win-btn" type="button" data-win="maximize" data-win-max title="Развернуть" aria-label="Развернуть">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.6"/></svg>
+          </button>
+          <button class="tb-btn win-btn win-close" type="button" data-win="close" title="Закрыть" aria-label="Закрыть">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <div class="view" id="view"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────── Островок плеера ──────────────────── -->
+  <footer class="dock" id="dock" aria-label="Плеер">
+    <div class="dock-left">
+      <button class="dock-art" type="button" data-cover-current data-action="np-open" aria-label="Открыть «Сейчас играет»"></button>
+      <div class="dock-meta">
+        <div class="dock-title" data-title-current>Ничего не играет</div>
+        <div class="dock-artists" data-artists-current>Выберите трек из подборок</div>
+      </div>
+      <button class="icon-btn like-btn dock-like" type="button" data-action="like-current" data-like-current aria-label="Нравится" title="Нравится"></button>
+    </div>
+
+    <div class="dock-center">
+      <div class="dock-controls">
+        <button class="icon-btn mode-btn" type="button" data-action="shuffle" title="Перемешивание" aria-label="Перемешивание">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h2.6c1.4 0 2.7.7 3.5 1.8l5.8 6.4c.8 1.1 2.1 1.8 3.5 1.8H21"/><path d="m17.6 13.6 3.4 3.4-3.4 3.4"/><path d="M3 17h2.6c1 0 1.9-.35 2.65-1"/><path d="M14.4 7.6c.72-.38 1.3-.6 2.05-.6H21"/><path d="m17.6 3.6 3.4 3.4-3.4 3.4"/></svg>
+        </button>
+        <button class="icon-btn ctrl-btn" type="button" data-action="prev" title="Предыдущий трек" aria-label="Предыдущий трек">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 5.3v13.4a.8.8 0 0 1-1.25.66L8 12.66a.8.8 0 0 1 0-1.32l10.25-6.7a.8.8 0 0 1 1.25.66Z" fill="currentColor" stroke="none"/><path d="M5.4 5v14" stroke-width="2.2"/></svg>
+        </button>
+        <button class="play-btn" type="button" data-action="toggle" data-play-btn title="Играть / Пауза" aria-label="Играть"></button>
+        <button class="icon-btn ctrl-btn" type="button" data-action="next" title="Следующий трек" aria-label="Следующий трек">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.3v13.4a.8.8 0 0 0 1.25.66L16 12.66a.8.8 0 0 0 0-1.32L5.75 4.64a.8.8 0 0 0-1.25.66Z" fill="currentColor" stroke="none"/><path d="M18.6 5v14" stroke-width="2.2"/></svg>
+        </button>
+        <button class="icon-btn mode-btn" type="button" data-action="repeat" title="Повтор" aria-label="Повтор">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 3 3.6 3.6L17 10.2"/><path d="M3.5 11V9.6A3 3 0 0 1 6.5 6.6h14"/><path d="m7 21-3.6-3.6L7 13.8"/><path d="M20.5 13v1.4a3 3 0 0 1-3 3h-14"/></svg>
+        </button>
+      </div>
+      <div class="dock-timeline">
+        <span class="t-cur" data-time-current>0:00</span>
+        <div class="progress" data-progress role="slider" aria-label="Перемотка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="bar"><div class="bar-fill"></div></div>
+          <div class="bar-thumb"></div>
+        </div>
+        <span class="t-dur" data-time-duration>0:00</span>
+      </div>
+    </div>
+
+    <div class="dock-right">
+      <button class="icon-btn sleep-btn" type="button" data-action="sleep-open" title="Таймер сна" aria-label="Таймер сна" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <span class="sleep-badge" aria-hidden="true"></span>
+      </button>
+      <button class="icon-btn dock-mini-btn" type="button" data-action="mini-enter" title="Мини-плеер" aria-label="Мини-плеер">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><rect x="12.4" y="11.4" width="6.4" height="5.2" rx="1.6" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-action="queue-open" title="Очередь" aria-label="Очередь">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h11"/><path d="M4 11.5h11"/><path d="M4 16.5h6.5"/><circle cx="4" cy="3.5" r="0.4" fill="currentColor"/></svg>
+      </button>
+      <div class="vol-wrap">
+        <button class="icon-btn" type="button" data-action="mute" data-mute-btn title="Звук" aria-label="Звук"></button>
+        <input class="vol" type="range" min="0" max="100" step="1" value="85" data-vol aria-label="Громкость">
+      </div>
+      <button class="icon-btn exp-btn" type="button" data-action="np-open" title="Развернуть" aria-label="Развернуть">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 14.5 7-7 7 7"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ───────────────────────────── Мини-плеер ────────────────────────── -->
+  <section class="mini" id="mini" aria-hidden="true" aria-label="Мини-плеер">
+    <header class="mini-top">
+      <div class="mini-brand" aria-hidden="true"><span class="mini-at">@</span><span>athead</span></div>
+      <div class="mini-drag"></div>
+      <div class="mini-win">
+        <button class="mini-win-btn" type="button" data-win="minimize" title="Свернуть" aria-label="Свернуть">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+        </button>
+        <button class="mini-win-btn" type="button" data-action="mini-exit" title="Развернуть" aria-label="Развернуть">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 20h5v-5"/><path d="M4 4l6 6"/><path d="M20 20l-6-6"/></svg>
+        </button>
+        <button class="mini-win-btn is-close" type="button" data-win="close" title="Закрыть" aria-label="Закрыть">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="mini-body">
+      <div class="mini-art" data-cover-current></div>
+      <div class="mini-main">
+        <div class="mini-meta">
+          <div class="mini-title" data-title-current>Ничего не играет</div>
+          <div class="mini-artists" data-artists-current>Выберите трек из подборок</div>
+        </div>
+        <div class="mini-controls">
+          <button class="mini-ctl mini-like like-btn" type="button" data-action="like-current" data-like-current aria-label="Нравится" title="Нравится"></button>
+          <button class="mini-ctl" type="button" data-action="prev" title="Предыдущий трек" aria-label="Предыдущий трек">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 5.3v13.4a.8.8 0 0 1-1.25.66L8 12.66a.8.8 0 0 1 0-1.32l10.25-6.7a.8.8 0 0 1 1.25.66Z" fill="currentColor" stroke="none"/><path d="M5.4 5v14" stroke-width="2.2"/></svg>
+          </button>
+          <button class="play-btn mini-play" type="button" data-action="toggle" data-play-btn title="Играть / Пауза" aria-label="Играть"></button>
+          <button class="mini-ctl" type="button" data-action="next" title="Следующий трек" aria-label="Следующий трек">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.3v13.4a.8.8 0 0 0 1.25.66L16 12.66a.8.8 0 0 0 0-1.32L5.75 4.64a.8.8 0 0 0-1.25.66Z" fill="currentColor" stroke="none"/><path d="M18.6 5v14" stroke-width="2.2"/></svg>
+          </button>
+          <button class="mini-ctl" type="button" data-action="mini-exit" title="Развернуть плеер" aria-label="Развернуть плеер">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 20h5v-5"/><path d="M4 4l6 6"/><path d="M20 20l-6-6"/></svg>
+          </button>
+        </div>
+        <div class="mini-progress">
+          <div class="progress" data-progress role="slider" aria-label="Перемотка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="bar"><div class="bar-fill"></div></div>
+            <div class="bar-thumb"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── Сейчас играет ────────────────────── -->
+  <section class="np" id="np" aria-hidden="true" aria-label="Сейчас играет">
+    <div class="np-bg" id="np-bg"></div>
+    <canvas class="np-viz" id="np-viz" aria-hidden="true"></canvas>
+    <div class="np-scrim"></div>
+    <div class="np-inner">
+      <header class="np-top">
+        <button class="np-close" type="button" data-action="np-close" aria-label="Свернуть" title="Свернуть (Esc)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9.5 7 7 7-7"/></svg>
+          <span>Свернуть</span>
+        </button>
+        <span class="np-top-mark" aria-hidden="true"><span class="np-top-at">@</span>athead</span>
+        <div class="tb-drag"></div>
+        <button class="np-lyrics-toggle" type="button" data-action="np-lyrics" id="np-lyrics-btn" aria-pressed="false" title="Текст песни (T)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 11h10"/><path d="M4 16h13"/><path d="M19 11v5"/></svg>
+          <span>Текст</span>
+        </button>
+        <div class="tb-win np-win">
+          <button class="tb-btn win-btn" type="button" data-win="minimize" title="Свернуть" aria-label="Свернуть">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <button class="tb-btn win-btn" type="button" data-win="maximize" data-win-max title="Развернуть" aria-label="Развернуть">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.6"/></svg>
+          </button>
+          <button class="tb-btn win-btn win-close" type="button" data-win="close" title="Закрыть" aria-label="Закрыть">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="np-stage">
+        <div class="np-left">
+        <div class="np-art-wrap">
+          <div class="np-art-halo" aria-hidden="true"></div>
+          <div class="np-art" data-cover-current></div>
+        </div>
+
+        <div class="np-info">
+          <div class="np-eyebrow">
+            <span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>Сейчас играет</span>
+          </div>
+          <h2 class="np-title" data-title-current></h2>
+          <p class="np-artists" data-artists-current></p>
+
+          <div class="np-progress">
+            <div class="progress" data-progress role="slider" aria-label="Перемотка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+              <div class="bar"><div class="bar-fill"></div></div>
+              <div class="bar-thumb"></div>
+            </div>
+            <div class="np-times">
+              <span data-time-current>0:00</span>
+              <span data-time-duration>0:00</span>
+            </div>
+          </div>
+
+          <div class="np-controls">
+            <button class="np-ctl np-mode" type="button" data-action="shuffle" title="Перемешивание" aria-label="Перемешивание"></button>
+            <button class="np-ctl np-skip" type="button" data-action="prev" title="Предыдущий трек" aria-label="Предыдущий трек">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 5.3v13.4a.8.8 0 0 1-1.25.66L8 12.66a.8.8 0 0 1 0-1.32l10.25-6.7a.8.8 0 0 1 1.25.66Z" fill="currentColor" stroke="none"/><path d="M5.4 5v14" stroke-width="2.2"/></svg>
+            </button>
+            <button class="play-btn np-play" type="button" data-action="toggle" data-play-btn title="Играть / Пауза" aria-label="Играть"></button>
+            <button class="np-ctl np-skip" type="button" data-action="next" title="Следующий трек" aria-label="Следующий трек">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.3v13.4a.8.8 0 0 0 1.25.66L16 12.66a.8.8 0 0 0 0-1.32L5.75 4.64a.8.8 0 0 0-1.25.66Z" fill="currentColor" stroke="none"/><path d="M18.6 5v14" stroke-width="2.2"/></svg>
+            </button>
+            <button class="np-ctl np-mode" type="button" data-action="repeat" title="Повтор" aria-label="Повтор"></button>
+          </div>
+
+          <div class="np-actions">
+            <button class="icon-btn like-btn np-like" type="button" data-action="like-current" data-like-current aria-label="Нравится" title="Нравится"></button>
+            <button class="icon-btn np-tool-btn sleep-btn" type="button" data-action="sleep-open" title="Таймер сна" aria-label="Таймер сна" aria-haspopup="dialog" aria-expanded="false">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+              <span class="sleep-badge" aria-hidden="true"></span>
+            </button>
+            <button class="icon-btn np-tool-btn" type="button" data-action="mini-enter" title="Мини-плеер" aria-label="Мини-плеер">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><rect x="12.4" y="11.4" width="6.4" height="5.2" rx="1.6" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <div class="vol-wrap np-vol">
+              <button class="icon-btn" type="button" data-action="mute" data-mute-btn title="Звук" aria-label="Звук"></button>
+              <input class="vol" type="range" min="0" max="100" step="1" value="85" data-vol aria-label="Громкость">
+            </div>
+            <button class="np-queue-btn" type="button" data-action="queue-open" title="Очередь" aria-label="Очередь">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h11"/><path d="M4 11.5h11"/><path d="M4 16.5h6.5"/><circle cx="4" cy="3.5" r="0.4" fill="currentColor"/></svg>
+              <span>Очередь</span>
+            </button>
+          </div>
+        </div>
+        </div>
+
+        <div class="np-upcoming" data-np-upcoming></div>
+
+        <div class="np-lyrics" id="np-lyrics" data-np-lyrics aria-hidden="true" aria-label="Текст песни">
+          <div class="np-lyr-head">
+            <span class="np-lyr-label">Текст песни</span>
+            <button class="np-lyr-close" type="button" data-action="np-lyrics" aria-label="Скрыть текст" title="Скрыть текст">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+            </button>
+          </div>
+          <div class="np-lyr-scroll" data-lyr-scroll tabindex="0" role="group" aria-label="Строки песни"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── Очередь ──────────────────────────── -->
+  <div class="queue-backdrop" id="queue-backdrop" data-action="queue-close"></div>
+  <aside class="queue-panel" id="queue-panel" aria-label="Очередь" aria-hidden="true">
+    <div class="queue-head">
+      <div>
+        <h2 class="queue-title">Очередь</h2>
+        <span class="queue-count" id="queue-count">0 треков</span>
+      </div>
+      <div class="queue-actions">
+        <button class="text-btn" type="button" data-action="queue-clear" id="queue-clear" title="Оставить только текущий трек">Очистить</button>
+        <button class="icon-btn" type="button" data-action="queue-close" aria-label="Закрыть" title="Закрыть">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="queue-list" id="queue-list"></div>
+  </aside>
+
+  <!-- ───────────────────────────── Слои ─────────────────────────────── -->
+  <div class="sleep-popover" id="sleep-popover" role="dialog" aria-label="Таймер сна" aria-hidden="true">
+    <div class="sleep-head">
+      <span class="sleep-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        Таймер сна
+      </span>
+      <span class="sleep-state" data-sleep-state>Выключен</span>
+    </div>
+    <div class="sleep-options">
+      <button class="sleep-option" type="button" data-action="sleep-start" data-sleep-min="15" aria-pressed="false"><b>15 минут</b><span>Короткая пауза</span></button>
+      <button class="sleep-option" type="button" data-action="sleep-start" data-sleep-min="30" aria-pressed="false"><b>30 минут</b><span>Полчаса музыки</span></button>
+      <button class="sleep-option" type="button" data-action="sleep-start" data-sleep-min="60" aria-pressed="false"><b>60 минут</b><span>Час до сна</span></button>
+      <button class="sleep-option" type="button" data-action="sleep-track" aria-pressed="false"><b>До конца трека</b><span>Пауза после текущего</span></button>
+    </div>
+    <button class="sleep-cancel" type="button" data-action="sleep-cancel" hidden>Выключить таймер</button>
+    <p class="sleep-note">В последние 5 секунд музыка плавно затихнет, встанет на паузу, а громкость вернётся к прежней. Таймер действует до конца сеанса.</p>
+  </div>
+
+  <div class="modal-layer" id="modal-root"></div>
+  <div class="menu" id="menu" role="menu"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+</body>
+</html>

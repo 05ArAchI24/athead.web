@@ -1,0 +1,212 @@
+/* ─────────────────────────────────────────────────────────────────────
+   athead web — дополнения к styles.css для браузерной версии.
+   Прячем элементы, которых нет в вебе (кнопки окна, мини-плеер, трей),
+   и добавляем стили блока входа через Яндекс ID.
+   ───────────────────────────────────────────────────────────────────── */
+
+/* Кнопки управления окном Electron и «перетаскиваемая» полоса не нужны. */
+html.is-web .tb-win,
+html.is-web .tb-drag {
+  display: none !important;
+}
+
+/* Мини-плеер — оконный режим Electron, в браузере недоступен. */
+html.is-web .mini,
+html.is-web .dock-mini-btn,
+html.is-web #mini {
+  display: none !important;
+}
+
+/* Полосы заголовка больше не Drag-зоны окна. */
+html.is-web .topbar,
+html.is-web .np-top,
+html.is-web .mini-top {
+  -webkit-app-region: no-drag;
+}
+
+/* На широком экране сайт не растягивается на всю ширину окна без нужды:
+   сетка приложения уже адаптивная, поэтому оставляем как есть. */
+
+/* ─────────────────────────── Вход через Яндекс ID ─────────────────── */
+
+.oauth-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+a.btn {
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+a.btn[aria-disabled='true'] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.btn-oauth {
+  gap: 10px;
+}
+
+.btn-oauth .oauth-ya {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.oauth-hint {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.oauth-hint code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  font-family: 'Consolas', 'Cascadia Mono', monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.oauth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 16px;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.oauth-divider::before,
+.oauth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Предупреждение о ненастроенном прокси / ошибке конфигурации. */
+.web-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, #f3b14a 34%, transparent);
+  background: color-mix(in srgb, #f3b14a 10%, transparent);
+  color: color-mix(in srgb, #f3b14a 78%, #fff);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.48;
+  user-select: text;
+}
+
+.web-warn svg {
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.web-warn code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: 'Consolas', 'Cascadia Mono', monospace;
+  font-size: 11.5px;
+}
+
+/* Плашка «веб-версия» в настройках. */
+.web-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+/* На невысоких окнах делаем экран входа компактнее, чтобы карточка с кнопкой
+   «Войти с Яндексом» помещалась без прокрутки (или с минимальной). */
+@media (max-height: 820px) {
+  html.is-web .welcome {
+    padding: 16px 24px;
+  }
+  html.is-web .welcome-logo {
+    margin-bottom: 14px;
+  }
+  html.is-web .welcome-title {
+    margin-bottom: 12px;
+  }
+  html.is-web .welcome-lead {
+    margin-bottom: 16px;
+  }
+  html.is-web .glass-card {
+    padding: 22px 24px 20px;
+  }
+  html.is-web .glass-card > p {
+    margin-bottom: 14px;
+  }
+  html.is-web .oauth-block {
+    margin-bottom: 12px;
+  }
+  html.is-web .oauth-divider {
+    margin-bottom: 12px;
+  }
+  html.is-web .field {
+    margin-bottom: 10px;
+  }
+  html.is-web .form-hint {
+    margin-top: 12px;
+  }
+}
+
+/* На узких окнах (браузер на половину экрана) прячем левую колонку welcome,
+   чтобы карточка входа всегда помещалась. */
+@media (max-width: 860px) {
+  html.is-web .welcome-inner {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+  }
+  html.is-web .welcome-art {
+    display: none;
+  }
+  html.is-web .welcome {
+    padding: 24px 18px;
+  }
+}
+
+/* Поле ввода токена: разрешаем выделение и вставку. */
+html.is-web input,
+html.is-web textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* На тач-устройствах подсказки не мешают. */
+@media (hover: none) {
+  html.is-web .welcome-orb {
+    display: none;
+  }
+}

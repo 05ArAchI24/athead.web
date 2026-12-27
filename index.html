@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#05060a" id="meta-theme-color">
+
+  <title>athead — тихий плеер для громкой музыки</title>
+  <meta name="description" content="athead — неофициальный минималистичный плеер для Яндекс Музыки для Windows: волны вокруг обложки, спектр в реальном времени, синхронный текст, очередь с перетаскиванием, таймер сна, мини-плеер и автообновление. Есть веб-версия.">
+  <meta name="author" content="athead">
+  <link rel="canonical" href="https://05ArAchI24.github.io/athead.web/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="athead">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="athead — тихий плеер для громкой музыки">
+  <meta property="og:description" content="Минималистичный плеер для Яндекс Музыки: волны вокруг обложки, живой спектр, текст в такт и интерфейс в цветах обложки.">
+  <meta property="og:url" content="https://05ArAchI24.github.io/athead.web/">
+  <meta property="og:image" content="https://05ArAchI24.github.io/athead.web/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="athead — тихий плеер для громкой музыки">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="athead — тихий плеер для громкой музыки">
+  <meta name="twitter:description" content="Минималистичный плеер для Яндекс Музыки: волны вокруг обложки, живой спектр, текст в такт и интерфейс в цветах обложки.">
+  <meta name="twitter:image" content="https://05ArAchI24.github.io/athead.web/assets/og-image.png">
+
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+
+  <link rel="preload" href="fonts/unbounded-cyr.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/unbounded-lat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-cyr.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-lat.woff2" as="font" type="font/woff2" crossorigin>
+
+  <script src="theme-init.js"></script>
+  <script src="config.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <!-- Иконки -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.18-1.49 3.14-1.18 3.14-1.18.63 1.58.24 2.75.12 3.04.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 6 9.5 12 19 18V6Z" fill="currentColor" stroke="none"/><path d="M6 5v14"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 6l9.5 6L5 18V6Z" fill="currentColor" stroke="none"/><path d="M18 5v14"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19.2 13.9c1.5-1.45 2.8-3.1 2.8-5.3A5.2 5.2 0 0 0 16.8 3.4c-1.8 0-3.2.7-4.8 2.3-1.6-1.6-3-2.3-4.8-2.3A5.2 5.2 0 0 0 2 8.6c0 2.2 1.3 3.85 2.8 5.3L12 21l7.2-7.1Z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3c4 0 6 10 10 10h5"/><path d="m18 14 3 3-3 3"/><path d="M3 17h3c1.3 0 2.3-1 3.1-2.4"/><path d="M14.2 8.2C15 7.4 15.9 7 17 7h4"/><path d="m18 4 3 3-3 3"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 3 3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="m7 21-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4v-5Z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h11"/><path d="M4 11h11"/><path d="M4 16h7"/><circle cx="17" cy="17" r="2.5"/><path d="M19.5 17V8l2.5 1.2"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14"/><path d="M5 11h14"/><path d="M5 16h9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 2.9 7.8 7 9.5 4.1-1.7 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-8A2.5 2.5 0 0 0 3 6.5v9A2.5 2.5 0 0 0 5.5 18H8"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 12c1.7-5 3.4-5 5.1 0s3.4 5 5.1 0 3.4-5 5.1 0 2.3 5 3.2 2"/></symbol>
+    <symbol id="i-browser" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/><circle cx="6.3" cy="6.6" r=".7" fill="currentColor" stroke="none"/><circle cx="8.6" cy="6.6" r=".7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.3 7.6 7.7 4.3 7.7-4.3"/><path d="M12 12v9"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5"/><path d="m15.5 7 5 5-5 5"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l2.8 1.7"/><path d="M9 2.5h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v2.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.7 4.8 2.2 6.3 7 7-4.8.7-6.3 2.2-7 7-.7-4.8-2.2-6.3-7-7 4.8-.7 6.3-2.2 7-7Z"/><path d="M19 16.5c.3 1.8.9 2.4 2.7 2.7-1.8.3-2.4.9-2.7 2.7-.3-1.8-.9-2.4-2.7-2.7 1.8-.3 2.4-.9 2.7-2.7Z"/></symbol>
+  </svg>
+
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-glow bg-glow-a"></div>
+    <div class="bg-glow bg-glow-b"></div>
+    <div class="bg-glow bg-glow-c"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <!-- ═══════════════ Шапка ═══════════════ -->
+  <header class="site-header" id="top">
+    <div class="header-inner wrap">
+      <a class="brand" href="#top" aria-label="athead — наверх">
+        <img class="brand-icon" src="assets/icon.png" width="32" height="32" alt="">
+        <span class="brand-word">athead</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Разделы сайта">
+        <a href="#features" data-nav-link>Возможности</a>
+        <a href="#inside" data-nav-link>Технологии</a>
+        <a href="#install" data-nav-link>Установка</a>
+        <a href="#faq" data-nav-link>Вопросы</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Переключить на светлую тему" title="Светлая тема">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <a class="icon-btn gh-link" data-github-link href="https://github.com/05ArAchI24/athead" target="_blank" rel="noopener" aria-label="athead на GitHub" title="Исходный код на GitHub">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+        </a>
+        <a class="btn btn-primary btn-sm header-dl" data-download-link href="https://github.com/05ArAchI24/athead/releases/latest" target="_blank" rel="noopener" aria-label="Скачать athead для Windows">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          <span>Скачать</span>
+        </a>
+        <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Открыть меню" aria-controls="mobile-menu" aria-expanded="false">
+          <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon icon-shut" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu wrap" id="mobile-menu" hidden>
+      <nav class="mobile-nav" aria-label="Мобильное меню">
+        <a href="#features"><span>01</span> Возможности</a>
+        <a href="#inside"><span>02</span> Технологии</a>
+        <a href="#install"><span>03</span> Установка</a>
+        <a href="#faq"><span>04</span> Вопросы</a>
+      </nav>
+      <div class="mobile-menu-actions">
+        <a class="btn btn-primary btn-block" data-download-link href="https://github.com/05ArAchI24/athead/releases/latest" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          <span>Скачать для Windows</span>
+        </a>
+        <a class="btn btn-secondary btn-block" href="./app/" target="_blank" rel="noopener">
+          <span>Открыть веб-версию</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="menu-backdrop" id="menu-backdrop" hidden></div>
+
+  <main id="main">
+    <!-- ═══════════════ Hero ═══════════════ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <a class="hero-badge" data-releases-link href="https://github.com/05ArAchI24/athead/releases/latest" target="_blank" rel="noopener">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span>Версия <span data-release-version>0.4.0</span></span>
+            <span class="badge-sep" aria-hidden="true"></span>
+            <span>автообновление из GitHub Releases</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+          </a>
+
+          <h1 id="hero-title">
+            <span class="h1-line">Тихий плеер</span>
+            <span class="h1-line">для <em>громкой</em></span>
+            <span class="h1-line">музыки.</span>
+          </h1>
+
+          <p class="hero-lead">
+            athead — минималистичный плеер для Яндекс Музыки, который живёт твоим ритмом:
+            волны от трека и исполнителя, синхронный текст, спектр в реальном времени
+            и интерфейс в цветах обложки.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" data-download-link href="https://github.com/05ArAchI24/athead/releases/latest" target="_blank" rel="noopener">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              <span>Скачать для Windows</span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="./app/" target="_blank" rel="noopener">
+              <span>Открыть веб-версию</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+            </a>
+          </div>
+
+          <ul class="hero-meta" aria-label="Кратко о приложении">
+            <li>Windows 10/11 x64</li>
+            <li><span data-release-size>117 МБ</span></li>
+            <li>Бесплатно</li>
+            <li>Открытый код</li>
+          </ul>
+
+          <ul class="hero-points" aria-label="Коротко о приватности">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Токен хранится только у вас</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Без телеметрии и рекламы</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Автообновления из GitHub Releases</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-stage" data-hero-stage>
+            <div class="hero-halo" aria-hidden="true"></div>
+
+            <div class="app-window" data-app-window role="region" aria-label="Демонстрация экрана «Сейчас играет» в athead">
+              <div class="aw-amb" aria-hidden="true"></div>
+              <canvas class="aw-viz" data-viz="hero" aria-hidden="true"></canvas>
+              <div class="aw-veil" aria-hidden="true"></div>
+
+              <div class="aw-top">
+                <div class="aw-top-group">
+                  <span class="aw-pill"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg> Свернуть</span>
+                  <span class="aw-brand"><span class="aw-brand-mark">@</span> athead</span>
+                </div>
+                <div class="aw-top-group">
+                  <span class="aw-pill"><svg class="icon" aria-hidden="true"><use href="#i-queue"/></svg> Далее</span>
+                  <span class="aw-pill"><svg class="icon" aria-hidden="true"><use href="#i-text"/></svg> Текст</span>
+                  <span class="aw-win" aria-hidden="true"><i>−</i><i>▢</i><i>×</i></span>
+                </div>
+              </div>
+
+              <div class="aw-body">
+                <div class="aw-cover" data-demo-cover data-art="ember" aria-hidden="true"><span class="aw-cover-gloss"></span></div>
+
+                <div class="aw-main">
+                  <div class="aw-eyebrow">
+                    <span class="aw-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    Сейчас играет
+                  </div>
+                  <div class="aw-title" data-demo-title>Тихий свет</div>
+                  <div class="aw-artist" data-demo-artist>Северный контур</div>
+
+                  <div class="aw-progress" role="presentation"><span class="aw-progress-fill" data-demo-bar></span></div>
+                  <div class="aw-times"><span data-demo-cur>0:42</span><span data-demo-dur>3:42</span></div>
+
+                  <div class="aw-controls">
+                    <button class="aw-ctl" type="button" data-demo-prev aria-label="Предыдущий демо-трек"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+                    <button class="aw-ctl aw-ctl-play" type="button" data-demo-toggle aria-label="Пауза"><svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg></button>
+                    <button class="aw-ctl" type="button" data-demo-next aria-label="Следующий демо-трек"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+                  </div>
+
+                  <div class="aw-extras">
+                    <span class="aw-extra"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span>
+                    <span class="aw-extra"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg></span>
+                    <span class="aw-extra"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg></span>
+                    <div class="aw-vol">
+                      <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
+                      <span class="aw-vol-line"><i></i></span>
+                    </div>
+                    <span class="aw-extra aw-extra-q"><svg class="icon" aria-hidden="true"><use href="#i-queue"/></svg> Очередь</span>
+                  </div>
+                </div>
+
+                <aside class="aw-next" aria-label="Следующие треки (демо)">
+                  <div class="aw-next-head"><span>Далее</span><span class="aw-next-dots" aria-hidden="true">···</span></div>
+                  <ul class="aw-next-list" data-demo-queue></ul>
+                </aside>
+              </div>
+            </div>
+
+            <div class="float-mini" aria-hidden="true">
+              <div class="fm-top">
+                <span class="fm-brand"><span class="fm-brand-mark">@</span> athead</span>
+                <span class="fm-win">− □ ×</span>
+              </div>
+              <div class="fm-body">
+                <div class="fm-cover" data-demo-cover-mini data-art="ember"></div>
+                <div class="fm-info">
+                  <strong data-demo-title-mini>Тихий свет</strong>
+                  <span data-demo-artist-mini>Северный контур</span>
+                  <span class="fm-line"><i data-demo-bar-mini></i></span>
+                </div>
+                <div class="fm-ctrls">
+                  <svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="float-chip chip-palette" aria-hidden="true">
+              <span class="cp-dots"><i class="cp-a"></i><i class="cp-b"></i></span>
+              <span>Палитра из обложки</span>
+            </div>
+          </div>
+
+          <p class="stage-caption"><span class="live-dot" aria-hidden="true"></span> Живой макет интерфейса — нажмите ▶, чтобы послушать глазами</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ Технологическая строка ═══════════════ -->
+    <div class="ticker" aria-label="Технологии athead">
+      <div class="ticker-track" aria-hidden="true">
+        <div class="ticker-group">
+          <span>Electron 45</span><i></i><span>Web Audio API</span><i></i><span>Canvas 2D</span><i></i><span>Media Session API</span><i></i><span>electron-updater</span><i></i><span>NSIS</span><i></i><span>Unbounded × Manrope</span><i></i><span>GitHub Actions</span><i></i>
+        </div>
+        <div class="ticker-group">
+          <span>Electron 45</span><i></i><span>Web Audio API</span><i></i><span>Canvas 2D</span><i></i><span>Media Session API</span><i></i><span>electron-updater</span><i></i><span>NSIS</span><i></i><span>Unbounded × Manrope</span><i></i><span>GitHub Actions</span><i></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ Возможности ═══════════════ -->
+    <section class="section features" id="features">
+      <div class="wrap">
+        <header class="section-head" data-reveal>
+          <div class="eyebrow"><span class="eyebrow-index">01</span><span>Возможности</span></div>
+          <div class="section-head-row">
+            <h2>Всё, что нужно.<br>Ничего лишнего.</h2>
+            <p class="section-lead">athead прячет лишние кнопки и оставляет музыку, волны и текст — и добавляет детали, которые хочется трогать.</p>
+          </div>
+        </header>
+
+        <div class="bento">
+          <!-- 1. Волны и пульс -->
+          <article class="card card-waves span-7" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg> Волны вокруг обложки</span>
+              <h3>Волны и пульс</h3>
+              <p>Круглая обложка дышит басом, а по окружности расходится спектр. Силу пульса, чувствительность, амплитуду и толщину линий можно настроить под себя — прямо в настройках.</p>
+            </div>
+            <div class="orb-stage">
+              <canvas class="demo-orb" data-canvas="orb" aria-hidden="true"></canvas>
+              <div class="orb-art" data-orb-art aria-hidden="true"><span>@</span></div>
+              <div class="orb-hint" aria-hidden="true">Потяните ползунки</div>
+            </div>
+            <div class="orb-controls">
+              <label class="mini-range">
+                <span class="mini-range-label">Сила пульса</span>
+                <input type="range" data-orb-pulse min="0" max="80" step="1" value="40" aria-label="Сила пульса">
+                <output data-orb-pulse-out>40%</output>
+              </label>
+              <label class="mini-range">
+                <span class="mini-range-label">Амплитуда волн</span>
+                <input type="range" data-orb-amp min="0.4" max="1.8" step="0.1" value="1" aria-label="Амплитуда волн">
+                <output data-orb-amp-out>1.0</output>
+              </label>
+            </div>
+          </article>
+
+          <!-- 2. Спектр -->
+          <article class="card card-spectrum span-5" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg> Ритм-визуализатор</span>
+              <h3>Спектр в реальном времени</h3>
+              <p>Настоящий анализ звука через Web Audio API: полосы реагируют на трек, а на паузе плавно опадают. Закрыли экран — цикл отрисовки останавливается.</p>
+            </div>
+            <div class="spectrum-stage">
+              <canvas class="demo-spectrum" data-canvas="spectrum" aria-hidden="true"></canvas>
+              <span class="stage-tag stage-tag-a">Web Audio API</span>
+              <span class="stage-tag stage-tag-b">Canvas 2D</span>
+            </div>
+          </article>
+
+          <!-- 3. Текст -->
+          <article class="card card-lyrics span-5" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-text"/></svg> Текст песни</span>
+              <h3>Текст в такт</h3>
+              <p>Синхронизированный LRC подсвечивает текущую строку и мягко прокручивается вместе с треком. Обычный текст показывается списком — без таймингов.</p>
+            </div>
+            <div class="lyrics-stage" data-lyrics aria-hidden="true">
+              <div class="lyrics-line">Город стихает за стеклом,</div>
+              <div class="lyrics-line">В окнах напротив — тёплый свет.</div>
+              <div class="lyrics-line">Я оставляю всё на потом,</div>
+              <div class="lyrics-line">Вслушиваясь в этот силуэт.</div>
+              <div class="lyrics-line">Тихий свет на кончиках пальцев,</div>
+              <div class="lyrics-line">Медленный шаг сквозь ночной эфир.</div>
+              <div class="lyrics-line">И где-то внутри начинает звучать</div>
+              <div class="lyrics-line">Мой собственный мир.</div>
+            </div>
+            <div class="lyrics-foot" aria-hidden="true"><span class="lyrics-badge">LRC</span><span>синхронизация по строкам</span><span class="lyrics-time">0:42</span></div>
+          </article>
+
+          <!-- 4. Фокус и жесты -->
+          <article class="card card-focus span-7" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg> Фокус на обложке</span>
+              <h3>Только музыка. Остальное — по жесту.</h3>
+              <p>Потяните обложку вправо — интерфейс растворится, оставив крупную обложку. В фокусе и на экране «Сейчас играет» работают жесты правой кнопкой мыши.</p>
+            </div>
+            <div class="focus-stage" aria-hidden="true">
+              <div class="focus-col focus-col-l">
+                <span class="gesture-chip"><svg class="icon"><use href="#i-arrow-right"/></svg> Следующий</span>
+                <span class="gesture-chip"><svg class="icon"><use href="#i-arrow-up"/></svg> Громкость</span>
+              </div>
+              <div class="focus-core">
+                <span class="focus-ring"></span>
+                <div class="focus-cover" data-art="ember"><span>@</span></div>
+              </div>
+              <div class="focus-col focus-col-r">
+                <span class="gesture-chip"><svg class="icon flip-x"><use href="#i-arrow-right"/></svg> Предыдущий</span>
+                <span class="gesture-chip"><svg class="icon"><use href="#i-wave"/></svg> Волны</span>
+              </div>
+            </div>
+            <div class="focus-caption" aria-hidden="true">
+              <span>ЛКМ вправо — фокус</span><span>ПКМ: ← → трек · ↑ ↓ громкость · ↻ волны</span>
+            </div>
+          </article>
+
+          <!-- 5. Очередь -->
+          <article class="card card-queue span-4" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-queue"/></svg> Очередь</span>
+              <h3>Очередь под контролем</h3>
+              <p>Перетаскивайте треки за ручку слева, играйте следующим или убирайте лишнее через «⋯». Текущий трек закреплён и всегда остаётся на месте.</p>
+            </div>
+            <div class="mini-queue" data-queue role="group" aria-label="Демонстрация очереди: перетащите треки за ручку">
+              <div class="mq-row is-current" aria-current="true">
+                <span class="mq-fixed" aria-hidden="true"><svg class="icon"><use href="#i-pause"/></svg></span>
+                <span class="mq-art" data-art="ember" aria-hidden="true"></span>
+                <span class="mq-text"><strong>Тихий свет</strong><small>Северный контур</small></span>
+                <span class="mq-time">3:42</span>
+              </div>
+              <div class="mq-row" data-q-row>
+                <button class="mq-grip" type="button" data-q-grip aria-label="Переместить трек «Неон в дожде». Стрелки вверх и вниз меняют порядок."><i></i><i></i><i></i><i></i><i></i><i></i></button>
+                <span class="mq-art" data-art="rain" aria-hidden="true"></span>
+                <span class="mq-text"><strong>Неон в дожде</strong><small>Кассета</small></span>
+                <span class="mq-time">3:17</span>
+              </div>
+              <div class="mq-row" data-q-row>
+                <button class="mq-grip" type="button" data-q-grip aria-label="Переместить трек «После полуночи». Стрелки вверх и вниз меняют порядок."><i></i><i></i><i></i><i></i><i></i><i></i></button>
+                <span class="mq-art" data-art="rose" aria-hidden="true"></span>
+                <span class="mq-text"><strong>После полуночи</strong><small>Медленный старт</small></span>
+                <span class="mq-time">4:05</span>
+              </div>
+              <div class="mq-row" data-q-row>
+                <button class="mq-grip" type="button" data-q-grip aria-label="Переместить трек «Стеклянный берег». Стрелки вверх и вниз меняют порядок."><i></i><i></i><i></i><i></i><i></i><i></i></button>
+                <span class="mq-art" data-art="mint" aria-hidden="true"></span>
+                <span class="mq-text"><strong>Стеклянный берег</strong><small>Полярный</small></span>
+                <span class="mq-time">3:28</span>
+              </div>
+            </div>
+            <p class="card-hint"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Попробуйте перетащить строку за ручку или нажмите на неё и используйте ↑ ↓</p>
+          </article>
+
+          <!-- 6. Моя волна -->
+          <article class="card card-wave span-4" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg> Моя волна</span>
+              <h3>Волна из любого места</h3>
+              <p>Бесконечный поток «Моей волны» или волна от конкретного трека и исполнителя — с догрузкой рекомендаций на лету.</p>
+            </div>
+            <div class="wave-stage">
+              <canvas class="demo-wave" data-canvas="wave" aria-hidden="true"></canvas>
+              <div class="seed-chips" role="group" aria-label="Источник волны">
+                <button class="seed-chip is-active" type="button" data-seed="0" aria-pressed="true">Моя волна</button>
+                <button class="seed-chip" type="button" data-seed="1" aria-pressed="false">От трека</button>
+                <button class="seed-chip" type="button" data-seed="2" aria-pressed="false">От исполнителя</button>
+              </div>
+              <div class="seed-code" aria-hidden="true"><span>seed</span> <code data-seed-code>user:onyourwave</code></div>
+            </div>
+          </article>
+
+          <!-- 7. Палитра -->
+          <article class="card card-palette span-4" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg> Палитра из обложки</span>
+              <h3>Цвета рождаются из музыки</h3>
+              <p>Акцент и альтернативный цвет вычисляются из обложки: стекло, свечения и графика плавно перестраиваются под трек.</p>
+            </div>
+            <div class="palette-stage">
+              <div class="palette-art" data-palette-art data-art="ember" aria-hidden="true"><span>@</span></div>
+              <div class="palette-swatches">
+                <button class="swatch" type="button" data-swatch="accent" title="Скопировать цвет"><i></i><span data-swatch-hex="accent">#FFCF5C</span></button>
+                <button class="swatch" type="button" data-swatch="alt" title="Скопировать цвет"><i></i><span data-swatch-hex="alt">#8A7CFF</span></button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. Мини-плеер, трей, горячая клавиша -->
+          <article class="card card-mini span-7" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg> Мини-плеер · трей · горячая клавиша</span>
+              <h3>Всегда под рукой — и никогда не мешает</h3>
+              <p>Компактное окно 380×120 поверх остальных, иконка в системном трее и глобальная комбинация Ctrl+Alt+A. Закрытие окна сворачивает плеер в трей — музыка продолжает звучать.</p>
+            </div>
+            <div class="mini-stage">
+              <div class="mini-demo" aria-hidden="true">
+                <div class="md-top"><span class="md-brand"><span class="md-brand-mark">@</span> athead</span><svg class="icon"><use href="#i-chevron-down"/></svg></div>
+                <div class="md-body">
+                  <span class="md-art" data-art="rain"></span>
+                  <span class="md-text"><strong>Неон в дожде</strong><small>Кассета</small></span>
+                  <span class="md-ctrls">
+                    <svg class="icon"><use href="#i-heart"/></svg>
+                    <svg class="icon"><use href="#i-prev"/></svg>
+                    <span class="md-play"><svg class="icon"><use href="#i-pause"/></svg></span>
+                    <svg class="icon"><use href="#i-next"/></svg>
+                  </span>
+                </div>
+                <div class="md-bar"><i></i></div>
+              </div>
+              <div class="hotkey-demo" aria-label="Глобальная горячая клавиша Ctrl+Alt+A">
+                <div class="keycaps" aria-hidden="true"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd>A</kbd></div>
+                <span class="hotkey-caption">показать или скрыть athead из любого приложения</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. Таймер сна -->
+          <article class="card card-sleep span-5" data-reveal data-spot>
+            <div class="card-copy">
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg> Таймер сна</span>
+              <h3>Засыпайте под музыку</h3>
+              <p>15, 30 или 60 минут, либо до конца текущего трека. В последние 5 секунд громкость плавно тает, затем воспроизведение ставится на паузу.</p>
+            </div>
+            <div class="sleep-stage" data-sleep>
+              <div class="sleep-dial">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="sleep-track" cx="60" cy="60" r="52"></circle>
+                  <circle class="sleep-progress" cx="60" cy="60" r="52" data-sleep-ring></circle>
+                </svg>
+                <div class="sleep-center">
+                  <strong data-sleep-time>30:00</strong>
+                  <span data-sleep-label>до паузы</span>
+                </div>
+              </div>
+              <div class="sleep-opts" role="group" aria-label="Длительность таймера сна">
+                <button class="sleep-opt" type="button" data-sleep-min="15" aria-pressed="false">15 мин</button>
+                <button class="sleep-opt is-active" type="button" data-sleep-min="30" aria-pressed="true">30 мин</button>
+                <button class="sleep-opt" type="button" data-sleep-min="60" aria-pressed="false">60 мин</button>
+                <button class="sleep-opt" type="button" data-sleep-min="track" aria-pressed="false">До конца трека</button>
+                <button class="sleep-stop" type="button" data-sleep-stop disabled>Отключить таймер</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ Технологии ═══════════════ -->
+    <section class="section inside" id="inside">
+      <div class="wrap">
+        <header class="section-head" data-reveal>
+          <div class="eyebrow"><span class="eyebrow-index">02</span><span>Технологии</span></div>
+          <div class="section-head-row">
+            <h2>Под капотом —<br>честно и без магии.</h2>
+            <p class="section-lead">Нативные веб-технологии внутри Electron, строгий IPC-мост и никаких внешних CDN. Только то, что действительно нужно плееру.</p>
+          </div>
+        </header>
+
+        <div class="inside-grid">
+          <div class="term-card" data-reveal>
+            <div class="term-head">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term-title">архитектура athead</span>
+              <span class="term-badge">Electron 45</span>
+            </div>
+            <ol class="arch">
+              <li class="arch-node">
+                <div class="arch-side"><span class="arch-step">01</span><span class="arch-name">Renderer</span></div>
+                <div class="arch-body">
+                  <code class="arch-code">renderer/</code>
+                  <p>Интерфейс и логика плеера на нативных ES-модулях: Canvas 2D, Web Audio API, CSS-переменные для живой палитры.</p>
+                  <div class="arch-tags"><span>Vanilla JS</span><span>Canvas 2D</span><span>Web Audio</span></div>
+                </div>
+              </li>
+              <li class="arch-link" aria-hidden="true"><span></span></li>
+              <li class="arch-node">
+                <div class="arch-side"><span class="arch-step">02</span><span class="arch-name">preload</span></div>
+                <div class="arch-body">
+                  <code class="arch-code">electron/preload.cjs</code>
+                  <p>Узкий мост между окном и системой: только разрешённые IPC-каналы, без доступа к Node из интерфейса.</p>
+                  <div class="arch-tags"><span>contextIsolation: true</span><span>nodeIntegration: false</span></div>
+                </div>
+              </li>
+              <li class="arch-link" aria-hidden="true"><span></span></li>
+              <li class="arch-node">
+                <div class="arch-side"><span class="arch-step">03</span><span class="arch-name">Main</span></div>
+                <div class="arch-body">
+                  <code class="arch-code">electron/</code>
+                  <p>Окно и трей, аудио-прокси <code>app://athead/audio</code>, шифрование токена через safeStorage (DPAPI), автообновление.</p>
+                  <div class="arch-tags"><span>safeStorage</span><span>electron-updater</span><span>Tray</span></div>
+                </div>
+              </li>
+              <li class="arch-link arch-link-ext" aria-hidden="true"><span></span></li>
+              <li class="arch-node arch-node-ext">
+                <div class="arch-side"><span class="arch-step">04</span><span class="arch-name">Яндекс</span></div>
+                <div class="arch-body">
+                  <code class="arch-code">api.music.yandex.net</code>
+                  <p>Каталог, поиск, волны и обложки. Запросы уходят с вашим OAuth-токеном напрямую в API сервиса.</p>
+                  <div class="arch-tags"><span>HTTPS</span><span>OAuth-токен</span></div>
+                </div>
+              </li>
+            </ol>
+            <div class="term-foot">
+              <span><i class="term-led"></i> Локальные шрифты</span>
+              <span>0 внешних CDN</span>
+              <span>0 трекеров</span>
+            </div>
+          </div>
+
+          <div class="tech-side">
+            <div class="tech-card" data-reveal>
+              <h3>Стек</h3>
+              <dl class="stack-list">
+                <div><dt>Оболочка</dt><dd><span>Electron 45</span><span>Frameless-окно</span><span>NSIS</span><span>GitHub Actions</span></dd></div>
+                <div><dt>Звук и графика</dt><dd><span>Web Audio API</span><span>Canvas 2D</span><span>Media Session API</span></dd></div>
+                <div><dt>Безопасность</dt><dd><span>contextIsolation</span><span>preload + IPC</span><span>safeStorage · DPAPI</span><span>CSP</span></dd></div>
+                <div><dt>Обновления</dt><dd><span>electron-updater</span><span>GitHub Releases</span><span>Ленивая загрузка</span></dd></div>
+                <div><dt>Типографика</dt><dd><span>Unbounded</span><span>Manrope</span><span>Локальные woff2</span></dd></div>
+              </dl>
+            </div>
+
+            <div class="secure-note" data-reveal>
+              <span class="secure-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+              <div>
+                <h3>Токен остаётся у вас</h3>
+                <p>Windows-версия шифрует его через DPAPI, веб-версия хранит в <code>localStorage</code> браузера. Ни телеметрии, ни рекламы, ни сторонних серверов — только API Яндекс Музыки.</p>
+              </div>
+            </div>
+
+            <div class="more-block" data-reveal>
+              <h3>Ещё в athead</h3>
+              <ul class="more-chips">
+                <li>Свои плейлисты</li>
+                <li>«Мне нравится»</li>
+                <li>Поиск по каталогу</li>
+                <li>Чарт недели</li>
+                <li>Новые релизы</li>
+                <li>Страницы исполнителей</li>
+                <li>Предзагрузка трека</li>
+                <li>Кеш ссылок</li>
+                <li>Сохранение очереди</li>
+                <li>Медиа-клавиши</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ Установка ═══════════════ -->
+    <section class="section install" id="install">
+      <div class="wrap">
+        <header class="section-head" data-reveal>
+          <div class="eyebrow"><span class="eyebrow-index">03</span><span>Установка</span></div>
+          <div class="section-head-row">
+            <h2>Запустить athead — две минуты.</h2>
+            <p class="section-lead">Установщик для Windows 10/11 x64, ваш OAuth-токен — и можно слушать. Первую версию с автообновлением нужно поставить вручную, дальше athead обновляется сам.</p>
+          </div>
+        </header>
+
+        <div class="install-grid">
+          <div class="download-card" data-reveal data-spot>
+            <div class="dl-glow" aria-hidden="true"></div>
+            <div class="dl-head">
+              <img class="dl-icon" src="assets/icon.png" width="68" height="68" alt="">
+              <div>
+                <span class="dl-kicker">athead для Windows</span>
+                <h3>Скачать athead <span data-release-version>0.4.0</span></h3>
+              </div>
+            </div>
+            <p class="dl-text">Тихий плеер для Яндекс Музыки: установите один раз — и обновления будут приходить сами. Установка для текущего пользователя, права администратора не требуются.</p>
+            <ul class="dl-meta">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Windows 10/11 x64</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> <span data-release-size>117 МБ</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> <span data-release-date>27.12.2026</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Бесплатно</li>
+            </ul>
+            <div class="dl-actions">
+              <a class="btn btn-primary btn-lg" data-download-link href="https://github.com/05ArAchI24/athead/releases/latest" target="_blank" rel="noopener">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+                <span>Скачать установщик</span>
+              </a>
+              <a class="btn btn-secondary btn-lg" data-releases-link href="https://github.com/05ArAchI24/athead/releases/latest" target="_blank" rel="noopener">
+                <span>Все релизы</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+              </a>
+            </div>
+            <div class="dl-note">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+              <p><strong>Установщик без цифровой подписи.</strong> SmartScreen может предупредить о неизвестном издателе: нажмите «Подробнее» → «Выполнить в любом случае».</p>
+            </div>
+          </div>
+
+          <ol class="steps" data-reveal>
+            <li class="step">
+              <span class="step-num">01</span>
+              <div class="step-body">
+                <h3>Скачайте и установите</h3>
+                <p>Запустите установщик <code>athead-Setup-<span data-release-version>0.4.0</span>.exe</code> и следуйте шагам мастера. Можно выбрать папку установки.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-num">02</span>
+              <div class="step-body">
+                <h3>Получите токен Яндекс Музыки</h3>
+                <p>athead работает с вашим собственным OAuth-токеном. Как его получить — пошагово описано в README.</p>
+                <a class="text-link" href="https://github.com/05ArAchI24/athead#как-получить-токен" target="_blank" rel="noopener">Инструкция в README <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-num">03</span>
+              <div class="step-body">
+                <h3>Войдите и слушайте</h3>
+                <p>Вставьте токен на экране входа. Он останется только на этом компьютере и будет зашифрован средствами Windows (DPAPI).</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="extra-grid">
+          <article class="extra-card extra-web" data-reveal data-spot>
+            <span class="extra-icon"><svg class="icon" aria-hidden="true"><use href="#i-browser"/></svg></span>
+            <h3>Веб-версия в браузере</h3>
+            <p>Тот же плеер прямо на GitHub Pages — без установки. Откройте в новой вкладке и войдите со своим токеном.</p>
+            <a class="btn btn-secondary" href="./app/" target="_blank" rel="noopener">
+              <span>Открыть веб-версию</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+            </a>
+          </article>
+
+          <article class="extra-card" data-reveal data-spot>
+            <span class="extra-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span>
+            <h3>Портативная сборка</h3>
+            <p>Для разработчиков: <code>npm run pack</code> собирает автономную папку <code>dist/athead-win32-x64</code>, которую можно запускать без установки. Автообновление в ней не работает.</p>
+            <div class="code-line">
+              <code><span class="code-prompt">$</span> npm run pack</code>
+              <button class="copy-btn" type="button" data-copy-text="npm run pack" aria-label="Скопировать команду npm run pack">
+                <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Копировать</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="extra-card" data-reveal data-spot>
+            <span class="extra-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span>
+            <h3>Открытый исходный код</h3>
+            <p>Весь код — от Electron-оболочки до визуализатора — лежит в публичном репозитории на GitHub. Можно изучить, собрать самому или предложить улучшение.</p>
+            <div class="code-line">
+              <code><span class="code-prompt">$</span> git clone https://github.com/05ArAchI24/athead.git</code>
+              <button class="copy-btn" type="button" data-copy-text="git clone https://github.com/05ArAchI24/athead.git" aria-label="Скопировать команду git clone">
+                <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Копировать</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ Вопросы ═══════════════ -->
+    <section class="section faq" id="faq">
+      <div class="wrap">
+        <header class="section-head" data-reveal>
+          <div class="eyebrow"><span class="eyebrow-index">04</span><span>Вопросы</span></div>
+          <div class="section-head-row">
+            <h2>Коротко о важном.</h2>
+            <p class="section-lead">Всё, что обычно спрашивают перед установкой. Полное описание возможностей и настроек — в README репозитория.</p>
+          </div>
+        </header>
+
+        <div class="faq-list" data-reveal>
+          <details class="faq-item" name="faq">
+            <summary><span>athead — официальное приложение Яндекса?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Нет. athead — неофициальный клиент и не связан с Яндексом. Музыка, обложки и товарные знаки принадлежат их правообладателям. Приложение работает через неофициальное API Яндекс Музыки и использует ваш собственный OAuth-токен.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary><span>Где хранится мой токен?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>В Windows-приложении токен лежит в <code>%APPDATA%\athead\auth.json</code> в зашифрованном виде — через DPAPI и Electron <code>safeStorage</code>. В веб-версии — только в <code>localStorage</code> вашего браузера. Токен не отправляется никуда, кроме API Яндекс Музыки.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary><span>Почему Windows SmartScreen предупреждает при установке?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Установщик не подписан платным сертификатом, поэтому Microsoft показывает предупреждение о неизвестном издателе. Нажмите «Подробнее» → «Выполнить в любом случае» — установка безопасна и не требует прав администратора.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary><span>Как работают обновления?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Установленная версия сама проверяет релизы на GitHub через <code>electron-updater</code>: примерно через 8 секунд после запуска и затем каждые 4 часа, а также по кнопке «Проверить обновления» в настройках. Скачивание идёт в фоне; после загрузки появляется кнопка «Перезапустить и установить». Первую версию 0.4.0 нужно поставить вручную. Портативная сборка обновляется вручную.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary><span>Есть ли версии для macOS, Linux или телефона?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Нативное приложение пока собрано только для Windows 10/11 x64. На других системах и на телефоне можно открыть веб-версию в браузере — это тот же интерфейс и возможности.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary><span>athead бесплатный? Нужна ли подписка?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>athead бесплатен, открыт (лицензия MIT), не содержит рекламы и не берёт денег. Доступ к каталогу определяется вашим аккаунтом Яндекс Музыки: для прослушивания нужен действующий доступ к сервису.</p></div>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary><span>Можно ли слушать офлайн или свои файлы?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>athead работает с каталогом Яндекс Музыки: треки и обложки загружаются из сервиса и требуют подключения к интернету. Локальные файлы и офлайн-режим не поддерживаются.</p></div>
+          </details>
+        </div>
+
+        <p class="faq-tail" data-reveal>Остались вопросы или нашли баг? <a class="text-link" data-github-link href="https://github.com/05ArAchI24/athead" target="_blank" rel="noopener">Откройте репозиторий на GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════ Подвал ═══════════════ -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="athead — наверх">
+            <img class="brand-icon" src="assets/icon.png" width="36" height="36" alt="">
+            <span class="brand-word">athead</span>
+          </a>
+          <p>Тихий минималистичный плеер для Яндекс Музыки. Музыка, волны и ничего лишнего.</p>
+          <div class="footer-meta">
+            <span>v<span data-release-version>0.4.0</span></span>
+            <span>Windows 10/11 x64</span>
+            <span>MIT</span>
+          </div>
+        </div>
+        <nav class="footer-cols" aria-label="Навигация в подвале">
+          <div class="footer-col">
+            <h3>Продукт</h3>
+            <a href="#features">Возможности</a>
+            <a href="#inside">Технологии</a>
+            <a href="#install">Установка</a>
+            <a href="#faq">Вопросы</a>
+          </div>
+          <div class="footer-col">
+            <h3>Ресурсы</h3>
+            <a data-github-link href="https://github.com/05ArAchI24/athead" target="_blank" rel="noopener">Исходный код</a>
+            <a data-releases-link href="https://github.com/05ArAchI24/athead/releases/latest" target="_blank" rel="noopener">Релизы</a>
+            <a href="https://github.com/05ArAchI24/athead#readme" target="_blank" rel="noopener">README</a>
+            <a href="https://github.com/05ArAchI24/athead#как-получить-токен" target="_blank" rel="noopener">Как получить токен</a>
+          </div>
+          <div class="footer-col">
+            <h3>Веб-версия</h3>
+            <a href="./app/" target="_blank" rel="noopener">Открыть плеер</a>
+            <a href="./app/" target="_blank" rel="noopener">Войти по токену</a>
+            <a href="#install">Установить для Windows</a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="footer-legal">
+        <p>athead — неофициальный клиент и не связан с Яндексом. Музыка, обложки и товарные знаки принадлежат их правообладателям.</p>
+        <p class="footer-copy">© 2026 athead · шрифты и иконки — локально, без трекеров</p>
+      </div>
+    </div>
+    <div class="footer-ghost" aria-hidden="true">athead</div>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Наверх" title="Наверх"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="site.js"></script>
+  <script type="module" src="mockups.js"></script>
+</body>
+</html>
