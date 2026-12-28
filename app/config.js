@@ -24,8 +24,8 @@
  *   сайта (location.origin + location.pathname), например https://USERNAME.github.io/athead/.
  */
 window.ATHEAD_CONFIG = {
-  proxyUrl: '',
-  rpcUrl: '',
+  proxyUrl: 'https://athead-proxy.arachinki.workers.dev',
+  rpcUrl: 'https://functions.yandexcloud.net/d4em5jp68lueqam5nfja',
   yandexClientId: '',
   oauthRedirectUri: '',
   siteVersion: '0.4.0',
