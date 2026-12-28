@@ -27,6 +27,6 @@ window.ATHEAD_CONFIG = {
   proxyUrl: 'https://athead-proxy.arachinki.workers.dev',
   rpcUrl: 'https://functions.yandexcloud.net/d4em5jp68lueqam5nfja',
   yandexClientId: '2fdb129ee64b462c8497a0a7b72ce507',
-  oauthRedirectUri: '',
+  oauthRedirectUri: 'https://oauth.yandex.ru/verification_code',
   siteVersion: '0.4.0',
 };
