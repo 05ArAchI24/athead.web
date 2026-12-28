@@ -2,7 +2,8 @@
  * Веб-реализация моста window.athead (замена electron/preload.cjs).
  *
  * Повторяет API, который рендерер ожидает от Electron:
- *   • RPC-вызовы уходят на POST <proxyUrl>/rpc с заголовком X-At-Head-Token;
+ *   • RPC-вызовы уходят на POST <rpcUrl> (по умолчанию <proxyUrl>/rpc) с заголовком
+ *     X-At-Head-Token;
  *   • токен хранится только в localStorage браузера;
  *   • вход через Яндекс ID (OAuth implicit flow) — токен приходит в #access_token;
  *   • аудио и обложки идут через прокси (<proxyUrl>/audio, <proxyUrl>/image);
@@ -20,6 +21,7 @@
   var STATE_KEY = 'athead.web.oauthState';
   var VERSION = String(cfg.siteVersion || '0.4.0');
   var proxyUrl = String(cfg.proxyUrl || '').trim().replace(/\/+$/, '');
+  var rpcUrl = String(cfg.rpcUrl || '').trim().replace(/\/+$/, '');
   var clientId = String(cfg.yandexClientId || '').trim();
   var isGithubPages = /\.github\.io$/i.test(location.hostname);
 
@@ -194,17 +196,17 @@
   /* ─────────────────────────── RPC ────────────────────────────── */
 
   function rpc(channel, args) {
-    if (!proxyUrl && isGithubPages) {
+    if (!proxyUrl && !rpcUrl && isGithubPages) {
       return fail(
         'CONFIG',
-        'Не настроен прокси: укажите proxyUrl в web/athead/public/config.js (адрес вашего Cloudflare Worker).',
+        'Не настроен прокси: укажите proxyUrl или rpcUrl в config.js (адрес Cloudflare Worker / функции Яндекса).',
         0
       );
     }
     var tokens = readTokens();
     var headers = { 'Content-Type': 'application/json' };
     if (tokens && tokens.accessToken) headers['X-At-Head-Token'] = tokens.accessToken;
-    var url = (proxyUrl || '') + '/rpc';
+    var url = rpcUrl || (proxyUrl || '') + '/rpc';
     return fetch(url, {
       method: 'POST',
       headers: headers,
@@ -425,6 +427,7 @@
     isWeb: true,
     version: VERSION,
     proxyUrl: proxyUrl,
+    rpcUrl: rpcUrl,
     proxyConfigured: Boolean(proxyUrl) || !isGithubPages,
     oauth: {
       available: oauthAvailable,
