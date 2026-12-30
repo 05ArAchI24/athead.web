@@ -28,6 +28,14 @@ const view = $('view');
 const menuEl = $('menu');
 const modalRoot = $('modal-root');
 const toastRoot = $('toasts');
+const MOBILE_QUERY = '(max-width: 820px), (max-height: 480px) and (hover: none) and (pointer: coarse)';
+const isMobileLayout = () => {
+  try {
+    return window.matchMedia(MOBILE_QUERY).matches;
+  } catch {
+    return false;
+  }
+};
 
 class AppError extends Error {
   constructor(code, message, status = 0) {
@@ -1223,6 +1231,11 @@ async function playCardAction(el) {
 
 /** Позиционирует открытое меню рядом с якорем, не выпуская за края окна. */
 function positionMenu(anchor) {
+  if (isMobileLayout()) {
+    menuEl.style.left = '';
+    menuEl.style.top = '';
+    return;
+  }
   const r = anchor.getBoundingClientRect();
   const mw = menuEl.offsetWidth || 236;
   const mh = menuEl.offsetHeight || 180;
@@ -2097,11 +2110,19 @@ function renderSidePlaylists() {
 
 function updateUserCard() {
   const el = $('user-card');
-  if (!el) return;
   const acc = state.account || {};
-  el.innerHTML = `${avatarMarkup(acc)}<span class="uc-meta"><span class="uc-name">${esc(acc.name || 'Слушатель')}</span><span class="uc-sub">${
-    acc.hasPlus ? `${icon('sparkle', 12)}<span>Яндекс Плюс</span>` : '<span>Яндекс Музыка</span>'
-  }</span></span>${icon('settings', 18, 'gear')}`;
+  if (el) {
+    el.innerHTML = `${avatarMarkup(acc)}<span class="uc-meta"><span class="uc-name">${esc(acc.name || 'Слушатель')}</span><span class="uc-sub">${
+      acc.hasPlus ? `${icon('sparkle', 12)}<span>Яндекс Плюс</span>` : '<span>Яндекс Музыка</span>'
+    }</span></span>${icon('settings', 18, 'gear')}`;
+  }
+  const tb = document.querySelector('.tb-avatar');
+  if (tb) {
+    tb.innerHTML = avatarMarkup(acc);
+    const label = acc.name ? `Настройки — ${acc.name}` : 'Настройки';
+    tb.setAttribute('aria-label', label);
+    tb.title = label;
+  }
 }
 
 function resetCaches() {
@@ -2215,6 +2236,12 @@ function afterLogout() {
   if (sp) sp.innerHTML = '';
   const uc = $('user-card');
   if (uc) uc.innerHTML = '';
+  const tb = document.querySelector('.tb-avatar');
+  if (tb) {
+    tb.innerHTML = '';
+    tb.setAttribute('aria-label', 'Настройки');
+    tb.title = 'Настройки';
+  }
   pages.renderWelcome({ message: 'Аккаунт отключён. Войдите снова или вставьте токен, чтобы продолжить.' });
 }
 
@@ -2254,6 +2281,11 @@ function updateSleepUI(st = sleepTimer?.getState?.()) {
 function positionSleepPopover(anchor) {
   const pop = $('sleep-popover');
   if (!pop || !anchor) return;
+  if (isMobileLayout()) {
+    pop.style.left = '';
+    pop.style.top = '';
+    return;
+  }
   const r = anchor.getBoundingClientRect();
   const pw = pop.offsetWidth || 316;
   const ph = pop.offsetHeight || 268;
@@ -2629,9 +2661,9 @@ function bindEvents() {
     });
   });
 
-  /* ── сайдбар ── */
-  $('nav')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-nav-route]');
+  /* ── навигация (сайдбар и нижние вкладки) ── */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('nav [data-nav-route], .m-tabs [data-nav-route]');
     if (!btn || !state.connected) return;
     const name = btn.dataset.navRoute;
     const route = { name };
@@ -2640,6 +2672,96 @@ function bindEvents() {
       return;
     }
     navigate(route);
+  });
+
+  /* ── мини-плеер: тап по названию открывает «Сейчас играет» ── */
+  document.querySelector('.dock-meta')?.addEventListener('click', () => {
+    if (player.current) openNowPlaying();
+  });
+
+  /* ── свайп вниз по «Сейчас играет» и шапке очереди на мобильном ── */
+  let npSwipe = null;
+  document.querySelector('.dock-meta')?.setAttribute('aria-label', 'Открыть «Сейчас играет»');
+  $('np')?.addEventListener(
+    'touchstart',
+    (e) => {
+      npSwipe = null;
+      if (!isMobileLayout() || !state.npOpen || document.body.classList.contains('is-mini')) return;
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const target = e.target;
+      if (state.lyricsOpen) {
+        if (!target.closest('.np-lyr-head')) return;
+      } else if (
+        target.closest('button, a, input, textarea, select, [role="slider"], .progress, .np-art-wrap, .np-lyrics, .np-lyr-scroll, .queue-panel, .modal-layer, .menu, .sleep-popover')
+      ) {
+        return;
+      }
+      const stage = target.closest('.np-stage');
+      if (stage && stage.scrollTop > 4) return;
+      npSwipe = { x: t.clientX, y: t.clientY, target };
+    },
+    { passive: true }
+  );
+  $('np')?.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!npSwipe || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dy = t.clientY - npSwipe.y;
+      const dx = t.clientX - npSwipe.x;
+      if (dy > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) npSwipe.dragging = true;
+    },
+    { passive: true }
+  );
+  $('np')?.addEventListener('touchend', (e) => {
+    const s = npSwipe;
+    npSwipe = null;
+    if (!s) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const dy = t.clientY - s.y;
+    const dx = t.clientX - s.x;
+    if (dy < 64 || Math.abs(dx) > dy * 0.8) return;
+    const stage = s.target.closest('.np-stage');
+    if (stage && stage.scrollTop > 4) return;
+    if (state.lyricsOpen) setNpLyrics(false);
+    else closeNowPlaying();
+  });
+
+  let queueSwipe = null;
+  document.querySelector('.queue-head')?.addEventListener(
+    'touchstart',
+    (e) => {
+      queueSwipe = null;
+      if (!isMobileLayout() || !state.queueOpen || e.touches.length !== 1) return;
+      if (e.target.closest('button, a, input, [role="button"]')) return;
+      const t = e.touches[0];
+      queueSwipe = { x: t.clientX, y: t.clientY };
+    },
+    { passive: true }
+  );
+  document.querySelector('.queue-head')?.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!queueSwipe || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dy = t.clientY - queueSwipe.y;
+      const dx = t.clientX - queueSwipe.x;
+      if (dy > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) queueSwipe.dragging = true;
+    },
+    { passive: true }
+  );
+  document.querySelector('.queue-head')?.addEventListener('touchend', (e) => {
+    const s = queueSwipe;
+    queueSwipe = null;
+    if (!s) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const dy = t.clientY - s.y;
+    const dx = t.clientX - s.x;
+    if (dy < 56 || Math.abs(dx) > dy * 0.8) return;
+    closeQueue();
   });
 
   $('side-playlists')?.addEventListener('click', (e) => {
